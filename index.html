@@ -1,250 +1,67 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>报告二维码查询</title>
-    <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/vant@4/lib/index.css"/>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f7f8fa;
-            min-height: 100vh;
-        }
-        .container { padding-bottom: 30px; }
-
-        .result-area { margin-top: 50px; }
-
-        .scan-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 80vh;
-            text-align: center;
-            padding: 0 20px;
-        }
-        .scan-area .icon { font-size: 64px; margin-bottom: 20px; }
-        .scan-area .hint-title { font-size: 18px; color: #323233; margin-bottom: 8px; font-weight: 500; }
-        .scan-area .hint-desc { font-size: 14px; color: #969799; margin-bottom: 32px; }
-
-        .loading-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 80vh;
-            color: #969799;
-            font-size: 14px;
-        }
-        .loading-area .spinner {
-            width: 40px; height: 40px;
-            border: 3px solid #ebedf0;
-            border-top-color: #1989fa;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 16px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .error-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 80vh;
-            text-align: center;
-            padding: 0 20px;
-        }
-        .error-area .err-icon { font-size: 56px; margin-bottom: 16px; }
-        .error-area .err-msg { font-size: 15px; color: #ee0a24; margin-bottom: 24px; }
-
-        .scanner-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            z-index: 9999; background: #000;
-            display: flex; flex-direction: column;
-        }
-        .scanner-close {
-            position: absolute; top: 16px; right: 16px; z-index: 10000;
-            width: 36px; height: 36px;
-            background: rgba(255,255,255,0.25);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 20px; cursor: pointer;
-            border: none; outline: none;
-        }
-        .scanner-hint {
-            position: absolute; bottom: 80px; left: 0; right: 0;
-            text-align: center; color: rgba(255,255,255,0.6); font-size: 14px;
-        }
-        .report-logo {
-            text-align: center; padding: 20px 0 10px;
-        }
-        .report-logo h2 {
-            font-size: 18px; color: #323233; font-weight: 600;
-        }
-        .report-logo p {
-            font-size: 13px; color: #969799; margin-top: 4px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>报告详情</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;min-height:100vh}
+.header{background:#1989fa;color:#fff;text-align:center;padding:14px 16px;font-size:17px;font-weight:500;position:fixed;top:0;left:0;right:0;z-index:100}
+.container{padding:60px 16px 30px;max-width:500px;margin:0 auto}
+.card{background:#fff;border-radius:10px;padding:20px 16px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.card-title{text-align:center;margin-bottom:18px}
+.card-title h3{font-size:18px;color:#323233;font-weight:600}
+.card-title p{font-size:12px;color:#999;margin-top:4px}
+.row{display:flex;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.row:last-child{border-bottom:none}
+.label{width:72px;color:#969799;font-size:14px;flex-shrink:0}
+.value{flex:1;color:#323233;font-size:14px;word-break:break-all}
+.result-tag{display:inline-block;background:#07c160;color:#fff;font-size:12px;padding:2px 10px;border-radius:10px;margin-top:2px}
+.footer{text-align:center;color:#c8c9cc;font-size:12px;margin-top:24px}
+</style>
 </head>
 <body>
-<div id="app" class="container">
-
-    <!-- 顶部导航栏 -->
-    <van-nav-bar title="报告详情信息查询" fixed safe-area-inset-top />
-
-    <!-- 扫码提示 -->
-    <div v-if="!loading && !error && !showReport" class="scan-area">
-        <div class="icon">📱</div>
-        <div class="hint-title">扫码查看报告</div>
-        <div class="hint-desc">请使用微信或浏览器扫码查看</div>
-        <div style="width: 220px;">
-            <van-button type="primary" round block @click="startScan">📷 点击扫码</van-button>
-        </div>
+<div class="header">报告详情信息查询</div>
+<div class="container">
+  <div class="card">
+    <div class="card-title">
+      <h3>甘肃食叁秋品牌管理有限责任公司</h3>
+      <p>检验检测报告</p>
     </div>
-
-    <!-- 加载中 -->
-    <div v-if="loading" class="loading-area">
-        <div class="spinner"></div>
-        <p>正在加载报告信息...</p>
+    <div class="row">
+      <span class="label">样品编号</span>
+      <span class="value">20251212028</span>
     </div>
-
-    <!-- 错误 -->
-    <div v-if="error" class="error-area">
-        <div class="err-icon">😞</div>
-        <div class="err-msg">{{ error }}</div>
-        <van-button type="primary" round @click="resetScan">重新扫码</van-button>
+    <div class="row">
+      <span class="label">样品名称</span>
+      <span class="value">甘肃岷县黄芪</span>
     </div>
-
-    <!-- 报告详情 -->
-    <div v-if="showReport" class="result-area">
-        <div class="report-logo">
-            <h2>{{ reportData.entName }}</h2>
-            <p>检验检测报告</p>
-        </div>
-        <van-cell-group inset>
-            <van-field v-model="reportData.sampleCode" label="样品编号" readonly />
-            <van-field v-model="reportData.sampleName" label="样品名称" readonly />
-            <van-field v-model="reportData.taskSource" label="任务来源" readonly />
-            <van-field v-model="reportData.testResult" label="检验结论" readonly />
-            <van-field v-model="reportData.resultContent" label="结论内容" readonly />
-            <van-field v-model="reportData.signTime" label="签发时间" readonly />
-            <van-field v-model="reportData.selDate" label="查询时间" readonly />
-        </van-cell-group>
-
-        <div style="text-align: center; margin: 24px 0; color: #969799; font-size: 12px;">
-            <p>本报告查询结果由系统自动生成</p>
-        </div>
+    <div class="row">
+      <span class="label">任务来源</span>
+      <span class="value">甘肃食叁秋品牌管理有限责任公司</span>
     </div>
-
+    <div class="row">
+      <span class="label">检验结论</span>
+      <span class="value"><span class="result-tag">合格</span></span>
+    </div>
+    <div class="row">
+      <span class="label">结论内容</span>
+      <span class="value">经检验，所检项目符合相关标准要求。</span>
+    </div>
+    <div class="row">
+      <span class="label">签发时间</span>
+      <span class="value">2025-12-18</span>
+    </div>
+    <div class="row">
+      <span class="label">查询时间</span>
+      <span class="value" id="dateNow"></span>
+    </div>
+  </div>
+  <div class="footer">本报告查询结果由系统自动生成</div>
 </div>
-
-<script src="https://fastly.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="https://fastly.jsdelivr.net/npm/vant@4/lib/vant.min.js"></script>
-<script src="https://fastly.jsdelivr.net/npm/html5-qrcode@2/minified/html5-qrcode.min.js"></script>
-
 <script>
-const { createApp, ref, reactive, onMounted } = Vue;
-
-const app = createApp({
-    setup() {
-        const loading = ref(false);
-        const error = ref('');
-        const showReport = ref(false);
-
-        // ===== 固定报告数据（不调后端） =====
-        const reportData = reactive({
-            sampleCode: '20251212028',
-            sampleName: '甘肃岷县黄芪',
-            taskSource: '甘肃食叁秋品牌管理有限责任公司',
-            testResult: '合格',
-            resultContent: '经检验，所检项目符合相关标准要求。',
-            signTime: '2025-12-18',
-            selDate: new Date().toLocaleDateString('zh-CN'),
-            entName: '甘肃食叁秋品牌管理有限责任公司'
-        });
-
-        // ===== 扫码成功回调 =====
-        const onScanSuccess = (decodedText) => {
-            console.log('扫码结果:', decodedText);
-            // 无论扫到什么，直接展示固定报告
-            loading.value = true;
-            setTimeout(() => {
-                loading.value = false;
-                showReport.value = true;
-            }, 500);
-        };
-
-        // ===== 摄像头扫码 =====
-        let html5QrCode = null;
-        const startScan = () => {
-            const overlay = document.createElement('div');
-            overlay.className = 'scanner-overlay';
-            overlay.innerHTML = `
-                <button class="scanner-close" id="scannerClose">✕</button>
-                <div id="qr-reader" style="width:100%;height:100%;"></div>
-                <div class="scanner-hint">将二维码对准框内扫描</div>
-            `;
-            document.body.appendChild(overlay);
-
-            const closeScanner = () => {
-                if (html5QrCode) {
-                    html5QrCode.stop().catch(() => {});
-                    html5QrCode = null;
-                }
-                overlay.remove();
-            };
-
-            document.getElementById('scannerClose').onclick = closeScanner;
-
-            html5QrCode = new Html5Qrcode('qr-reader');
-            html5QrCode.start(
-                { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 250, height: 250 } },
-                (decodedText) => {
-                    closeScanner();
-                    onScanSuccess(decodedText);
-                },
-                () => {}
-            ).catch(err => {
-                closeScanner();
-                error.value = '无法打开摄像头，请授权后重试';
-                console.error(err);
-            });
-        };
-
-        // ===== 重置 =====
-        const resetScan = () => {
-            showReport.value = false;
-            error.value = '';
-            loading.value = false;
-        };
-
-        // ===== 自动展示报告（有 sampleCode 参数时） =====
-        onMounted(() => {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('sampleCode')) {
-                loading.value = true;
-                // 模拟加载后展示
-                setTimeout(() => {
-                    loading.value = false;
-                    showReport.value = true;
-                }, 600);
-            }
-        });
-
-        return {
-            loading, error, showReport, reportData,
-            startScan, resetScan
-        };
-    }
-});
-
-app.use(vant);
-app.mount('#app');
+document.getElementById('dateNow').textContent=new Date().toLocaleDateString('zh-CN');
 </script>
 </body>
 </html>
